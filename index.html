@@ -38,6 +38,7 @@ body.rec .note,body.rec .setup,body.rec .hide-rec{display:none}
 .exit{position:fixed;right:12px;bottom:12px;z-index:9;display:none;border:0;border-radius:999px;padding:10px 14px;background:var(--ink);color:var(--bg);opacity:.25;font-size:13px}
 .exit:hover,.exit:focus{opacity:1}
 body.rec .exit{display:block}
+.prospect body.rec .exit{display:none}
 </style>
 <section class="band" style="background:var(--mist);padding-bottom:0">
   <div class="top">
@@ -261,9 +262,11 @@ function pick(p){return{name:p.name,url:p.url,rep:p.rep,color:p.color,offer:p.of
 let S={preset:'roofing',...pick(P.roofing),step:0,pi:0,obj:null,day:0,slot:null,rec:false};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&P[v.preset]){const d=pick(P[v.preset]);S.preset=v.preset;FIELDS.forEach(f=>S[f]=v[f]??d[f])}}catch(e){}
 const Q=new URLSearchParams(location.search);
+if(P[Q.get('trade')]){S.preset=Q.get('trade');Object.assign(S,pick(P[S.preset]))}
+if(Q.get('name')&&!Q.get('url'))S.url='';
 ['name','url','rep','offer','head'].forEach(k=>{const v=Q.get(k);if(v&&v.trim())S[k]=v.trim().slice(0,160)});
 if(/^#?[0-9a-f]{6}$/i.test(Q.get('color')||''))S.color='#'+Q.get('color').replace('#','');
-if(Q.get('prospect')==='1')S.rec=true;
+if(Q.get('prospect')==='1'){S.rec=true;document.documentElement.classList.add('prospect')}
 let SHOT=null,PHOTO=null,timer=null;
 const base=Date.now();
 const at=s=>new Date(base+s*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
